@@ -4,53 +4,120 @@
 
 Aplicação de ditado e transcrição de voz offline, com foco em privacidade e produtividade.
 
-> **Status:** estrutura inicial e desenho do projeto em desenvolvimento. Este repositório ainda não deve ser tratado como ferramenta pronta para produção.
+> **Status:** MVP funcional testado em 2026-12-17. O núcleo (análise de WAV,
+> detecção de trechos de fala com timestamps, exportação txt/srt/json e
+> formatação de texto ditado) funciona só com a biblioteca padrão do Python.
+> O reconhecimento das palavras depende de um backend externo que você
+> configura — veja os limites honestos abaixo.
 
-## Objetivo
+## O que funciona hoje
 
-Construir uma solução pequena, testável e documentada, evoluindo por entregas verificáveis em vez de promessas genéricas.
+- **Analisar WAV**: duração, canais, taxa de amostragem, bits por amostra e
+  detecção dos trechos com som, separados pelas pausas (energia RMS por
+  janelas de 50 ms, limiar automático ou manual).
+- **Transcrever com timestamps**: exporta `.txt`, `.srt` (legenda) ou `.json`
+  com início/fim de cada trecho de fala.
+- **Backend plugável**: com `--backend-cmd` (ou a variável
+  `DITADO_BACKEND_CMD`), um comando externo local da sua escolha recebe o WAV
+  e devolve o texto, que é formatado e exportado.
+- **Formatar texto ditado**: comandos falados como "ponto", "vírgula",
+  "ponto de interrogação" e "nova linha" viram pontuação de verdade, com
+  capitalização automática.
 
-## Escopo planejado
+## Instalação
 
-- Captura de áudio, transcrição local, atalhos e exportação de texto.
-- Interface simples, mensagens de erro claras e configuração por arquivo de exemplo.
-- Testes automatizados para o comportamento principal.
-- Documentação de instalação, uso, limites e decisões técnicas.
+Não precisa instalar nada além do Python 3.11+ (sem `pip`, sem dependências):
 
-## Stack planejada
+```bash
+git clone https://github.com/AllisonGrativol/ditado-por-voz-offline.git
+cd ditado-por-voz-offline
+python3 src/main.py --help
+```
 
-- Python 3.11+
-- Git e GitHub para versionamento e revisão
+## Uso (exemplos reais, executados em 2026-12-17)
+
+Analisar um áudio:
+
+```bash
+$ python3 src/main.py analisar voz.wav
+Arquivo: voz.wav
+Duração: 3.77s | Canais: 1 | Taxa: 16000 Hz | Bits/amostra: 16
+Trechos de fala detectados: 1
+  1. [00:00:00.250 --> 00:00:03.450] (3.20s, energia média 0.172, pico 0.549)
+```
+
+Transcrever para legenda `.srt` (sem backend, os trechos são marcados
+honestamente em vez de inventar palavras):
+
+```bash
+$ python3 src/main.py transcrever voz.wav --formato srt --saida voz.srt
+$ cat voz.srt
+1
+00:00:00,250 --> 00:00:03,450
+[trecho de fala detectado — configure um backend de transcrição]
+```
+
+Com um backend local configurado por você (o comando recebe `{arquivo}` e
+devolve o texto no stdout):
+
+```bash
+python3 src/main.py transcrever voz.wav --formato txt \
+  --backend-cmd "meu-motor-local {arquivo}"
+# ou: export DITADO_BACKEND_CMD="meu-motor-local {arquivo}"
+```
+
+Formatar texto ditado:
+
+```bash
+$ python3 src/main.py formatar --texto "bom dia vírgula tudo bem ponto de interrogação nova linha estou estudando python ponto"
+Bom dia, tudo bem?
+Estou estudando python.
+```
+
+## Limites honestos
+
+- **Este MVP não embute um modelo de reconhecimento de fala.** Sem backend,
+  ele detecta *onde* há fala e marca os trechos com timestamps, mas **não**
+  reconhece as palavras. Para transcrever de verdade, configure um motor de
+  fala local gratuito da sua escolha via `--backend-cmd`.
+- Só lê arquivos **WAV** (PCM 8/16/24/32 bits). Outros formatos precisam ser
+  convertidos antes (ex.: com ffmpeg).
+- A detecção de trechos é por energia do som: ruído alto pode virar "fala" e
+  fala muito baixa pode passar despercebida. Ajuste com `--limiar` e
+  `--pausa-minima`.
+- Nada é enviado para a internet: tudo roda na sua máquina.
+
+## Testes
+
+```bash
+python3 -m unittest discover -s tests -v
+# 12 testes, todos passando (WAV sintético gerado nos próprios testes, sem rede)
+```
 
 ## Estrutura
 
 ```text
 .
-├── docs/
-│   └── architecture.md
+├── assets/banner.svg
+├── docs/architecture.md
 ├── src/
-├── tests/
+│   ├── main.py    # CLI (analisar / transcrever / formatar)
+│   └── ditado.py  # núcleo: análise de WAV, backend, formatação, exportação
+├── tests/test_ditado.py
 ├── .gitignore
 ├── LICENSE
+├── PROMPT-MUSE.md
 └── README.md
-```
-
-## Instalação e uso
-
-A instalação executável será publicada junto do primeiro MVP. Até lá, use `docs/architecture.md` como referência do desenho e acompanhe o roadmap abaixo.
-
-```bash
-git clone https://github.com/AllisonGrativol/ditado-por-voz-offline.git
-cd ditado-por-voz-offline
 ```
 
 ## Roadmap
 
-- [ ] Definir o menor caso de uso funcional
-- [ ] Implementar o núcleo com testes
-- [ ] Adicionar exemplo reproduzível de uso
-- [ ] Revisar segurança, privacidade e limites
-- [ ] Publicar a primeira versão utilizável
+- [x] Definir o menor caso de uso funcional
+- [x] Implementar o núcleo com testes
+- [x] Adicionar exemplo reproduzível de uso
+- [x] Revisar segurança, privacidade e limites
+- [ ] Gravação direto do microfone e atalho global de ditado
+- [ ] Guia passo a passo para plugar um motor de fala local gratuito
 
 ## PROMPT PARA COLOCAR NO MUSE
 
