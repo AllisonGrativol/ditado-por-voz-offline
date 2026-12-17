@@ -1,5 +1,7 @@
 # Ditado por Voz Offline
 
+![Ditado por Voz Offline](assets/banner.svg)
+
 Aplicação de ditado e transcrição de voz offline, com foco em privacidade e produtividade.
 
 > **Status:** estrutura inicial e desenho do projeto em desenvolvimento. Este repositório ainda não deve ser tratado como ferramenta pronta para produção.
