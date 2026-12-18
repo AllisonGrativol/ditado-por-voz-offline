@@ -22,4 +22,5 @@
 <rect x="72" y="232" width="215" height="40" rx="20" fill="#16a34a"/>
 <text x="179" y="259" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff">MVP FUNCIONAL</text>
 </g>
+<g aria-label="logotipo"><rect x="1088" y="18" width="94" height="94" rx="24" fill="#7c3aed" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2"/><text x="1135" y="82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="700" fill="#ffffff">🎙</text></g>
 </svg>

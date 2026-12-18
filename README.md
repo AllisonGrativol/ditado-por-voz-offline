@@ -2,6 +2,8 @@
 
 ![Ditado por Voz Offline](assets/banner.svg)
 
+<p align="center"><img src="assets/logo.svg" alt="Logotipo Ditado por Voz Offline" width="120"></p>
+
 Aplicação de ditado e transcrição de voz offline, com foco em privacidade e produtividade.
 
 > **Status:** MVP funcional testado em 2026-12-17. O núcleo (análise de WAV,
